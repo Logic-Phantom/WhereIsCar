@@ -1,9 +1,11 @@
 // 요금표 입력(시안 7번 화면). 진행 중인 주차에 적용하고, 장소 이름으로 저장해 다음에 불러온다.
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { RateFill } from '../components/RateFill';
 import { useOverlay } from '../components/overlay';
 import { Chip, Header, Notice, Screen } from '../components/ui';
 import { describeRule, estimateFee, validateRule, won } from '../domain/fee';
+import type { ParsedRate } from '../domain/rateParse';
 import { setRecordRate } from '../domain/records';
 import { elapsed } from '../domain/time';
 import type { RateRule } from '../domain/types';
@@ -52,7 +54,29 @@ export function RateEditor() {
   const a = state.active;
   const now = useNow(30_000);
   const [form, setForm] = useState<Form>(() => toForm(a?.rate ?? state.rateProfiles.find((p) => p.name === a?.placeName)?.rule ?? null));
+  // 사진·글에서 읽어 채운 칸(사용자가 고치면 빠짐). null이면 읽기를 쓰지 않은 상태
+  const [readKeys, setReadKeys] = useState<Set<keyof Form> | null>(null);
   if (!a) return <Navigate to="/" replace />;
+
+  const fill = ({ values }: ParsedRate) => {
+    const next = { ...form };
+    const keys = new Set<keyof Form>();
+    for (const f of FIELDS) {
+      const v = values[f.key];
+      if (v != null) {
+        next[f.key] = String(v);
+        keys.add(f.key);
+      } else if (f.optional) {
+        next[f.key] = ''; // 못 읽은 최대 요금은 비운다(일 최대를 넣지 않기 위해)
+      }
+    }
+    setForm(next);
+    setReadKeys(keys);
+  };
+  const edit = (key: keyof Form, value: string) => {
+    setForm({ ...form, [key]: digits(value) });
+    if (readKeys?.has(key)) setReadKeys(new Set([...readKeys].filter((k) => k !== key)));
+  };
 
   const rule = toRule(form);
   const problem = rule ? validateRule(rule) : '필수 항목을 모두 입력해 주세요.';
@@ -98,17 +122,25 @@ export function RateEditor() {
         </div>
       )}
 
+      <RateFill onFill={fill} />
+
       <div className="rate-list">
         {FIELDS.map((f) => (
-          <label key={f.key} className="rate-row">
-            <span className="rate-label">{f.label}</span>
+          <label
+            key={f.key}
+            className={`rate-row${readKeys && !readKeys.has(f.key) && !f.optional ? ' unread' : ''}`}
+          >
+            <span className="rate-label">
+              {f.label}
+              {readKeys?.has(f.key) && <small className="rate-read">읽어 온 값 · 확인해 주세요</small>}
+            </span>
             <span className="rate-input">
               <input
                 inputMode="numeric"
                 value={fmt(form[f.key], f.unit)}
                 placeholder={f.placeholder}
                 aria-label={`${f.label}(${f.unit})`}
-                onChange={(e) => setForm({ ...form, [f.key]: digits(e.target.value) })}
+                onChange={(e) => edit(f.key, e.target.value)}
               />
               <span className="rate-unit">{f.unit}</span>
             </span>

@@ -4,23 +4,26 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
-    "build": "npm run licenses && tsc --noEmit && vite build",
+    "dev": "npm run ocr-assets && vite --host",
+    "build": "npm run licenses && npm run ocr-assets && tsc --noEmit && vite build",
     "build:ait": "npm run build && ait build",
     "licenses": "node scripts/generate-oss-licenses.mjs",
     "icons": "python scripts/build-app-icons.py",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ocr-assets": "node scripts/copy-ocr-assets.mjs"
   },
   "engines": {
     "node": ">=24"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.10.0",
+    "@tesseract.js-data/kor": "^1.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5"
+    "react-router-dom": "^7.18.5",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

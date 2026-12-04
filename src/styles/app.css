@@ -276,3 +276,17 @@ button.row:active { background: var(--c-surface-2); }
 .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
 .dialog-actions .btn { height: 50px; font-size: 16px; box-shadow: none; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 요금표 사진으로 채우기 */
+.rate-fill { display: flex; flex-direction: column; gap: 10px; }
+.rate-fill-panel { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: var(--c-surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: 16px; }
+.rate-fill-title { font-size: 15px; font-weight: 600; }
+.rate-fill-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rate-fill-text { width: 100%; padding: 12px 14px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); resize: none; line-height: 1.5; outline: none; }
+.rate-fill-text:focus { border-color: var(--c-primary); }
+.rate-fill-bar { width: 100%; height: 6px; border-radius: 3px; background: var(--c-line); overflow: hidden; }
+.rate-fill-bar span { display: block; height: 100%; background: var(--c-primary); transition: width 0.2s; }
+.rate-fill-photo { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.rate-fill-photo img { width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--r-md); background: var(--c-line); }
+.rate-label small.rate-read { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: var(--c-primary); }
+.rate-row.unread { background: var(--c-warn-soft); }

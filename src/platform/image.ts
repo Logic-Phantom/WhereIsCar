@@ -31,3 +31,34 @@ function load(src: string): Promise<HTMLImageElement> {
     img.src = src;
   });
 }
+
+/**
+ * 요금표 글자 읽기용 두 번째 사진: 가로 1200px, 흑백, 대비 1.2배.
+ * 원본만 읽을 때보다 나무·조명 같은 배경에 덜 흔들린다(실측: README 2026-12-04 정확도 표).
+ * canvas filter는 iOS WebView에서 지원이 일정하지 않아 픽셀을 직접 바꾼다.
+ */
+export async function ocrVariant(dataUri: string, width = 1200, contrast = 1.2): Promise<string | null> {
+  try {
+    const img = await load(dataUri);
+    const scale = width / img.width;
+    const w = width;
+    const h = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h);
+    const px = data.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const y = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+      const v = Math.max(0, Math.min(255, (y - 128) * contrast + 128));
+      px[i] = px[i + 1] = px[i + 2] = v;
+    }
+    ctx.putImageData(data, 0, 0);
+    return canvas.toDataURL('image/jpeg', 0.92);
+  } catch {
+    return null;
+  }
+}

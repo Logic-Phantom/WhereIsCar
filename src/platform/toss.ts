@@ -64,13 +64,13 @@ function finiteOrNull(n: unknown): number | null {
 
 export type PhotoResult = { ok: true; dataUri: string } | { ok: false; reason: 'denied' | 'cancelled' | 'unavailable' };
 
-/** 토스: Device.openCamera({ base64: true, maxWidth: 1024 }) → data URI. 브라우저: 파일 선택(capture). */
-export async function takePhoto(): Promise<PhotoResult> {
+/** 토스: Device.openCamera({ base64: true, maxWidth }) → data URI. 브라우저: 파일 선택(capture). 요금표 사진은 글자를 읽어야 해서 더 크게 찍는다 */
+export async function takePhoto(maxWidth = 1024): Promise<PhotoResult> {
   if (isInToss()) {
     try {
       const { Device, PermissionError } = await sdk();
       try {
-        const img = await Device.openCamera({ base64: true, maxWidth: 1024 });
+        const img = await Device.openCamera({ base64: true, maxWidth });
         if (!img?.dataUri) return { ok: false, reason: 'cancelled' };
         const uri = img.dataUri.startsWith('data:') ? img.dataUri : `data:image/jpeg;base64,${img.dataUri}`;
         return { ok: true, dataUri: uri };
@@ -81,15 +81,38 @@ export async function takePhoto(): Promise<PhotoResult> {
       return { ok: false, reason: 'unavailable' };
     }
   }
-  return pickFileAsDataUri();
+  return pickFileAsDataUri(true);
 }
 
-function pickFileAsDataUri(): Promise<PhotoResult> {
+/**
+ * 앨범에서 사진 1장. 토스: Device.getPhotos({ base64: true, maxCount: 1, maxWidth }) — 3.10.0 타입: Promise<ImageResponse[]>.
+ * 권한은 apps-in-toss.config.ts의 photos(read). 브라우저: 파일 선택.
+ */
+export async function pickAlbumPhoto(maxWidth = 1600): Promise<PhotoResult> {
+  if (isInToss()) {
+    try {
+      const { Device, PermissionError } = await sdk();
+      try {
+        const [img] = await Device.getPhotos({ base64: true, maxCount: 1, maxWidth });
+        if (!img?.dataUri) return { ok: false, reason: 'cancelled' };
+        const uri = img.dataUri.startsWith('data:') ? img.dataUri : `data:image/jpeg;base64,${img.dataUri}`;
+        return { ok: true, dataUri: uri };
+      } catch (e) {
+        return { ok: false, reason: e instanceof PermissionError ? 'denied' : 'cancelled' };
+      }
+    } catch {
+      return { ok: false, reason: 'unavailable' };
+    }
+  }
+  return pickFileAsDataUri(false);
+}
+
+function pickFileAsDataUri(camera: boolean): Promise<PhotoResult> {
   return new Promise((done) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
-    input.setAttribute('capture', 'environment');
+    if (camera) input.setAttribute('capture', 'environment');
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) return done({ ok: false, reason: 'cancelled' });
