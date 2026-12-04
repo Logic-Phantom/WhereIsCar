@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { createHashRouter, Outlet, RouterProvider, useLocation } from 'react-router-dom';
 import { OverlayProvider, useOverlay } from './components/overlay';
+import { Button, Screen } from './components/ui';
 import { Detail } from './screens/Detail';
 import { Editor } from './screens/Editor';
 import { EndParking } from './screens/EndParking';
@@ -33,9 +34,20 @@ function Shell() {
   return <Outlet />;
 }
 
+/** 화면 오류 때 내부 메시지 대신 안내를 보여 준다. */
+function CrashScreen() {
+  return (
+    <Screen footer={<Button onClick={() => { location.hash = '#/'; location.reload(); }}>처음 화면으로</Button>}>
+      <h1>화면을 불러오지 못했어요</h1>
+      <p className="muted">저장된 기록은 그대로 있어요. 다시 열어 주세요.</p>
+    </Screen>
+  );
+}
+
 const router = createHashRouter([
   {
     element: <Shell />,
+    errorElement: <CrashScreen />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/intro', element: <Intro /> },

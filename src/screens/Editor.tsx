@@ -9,7 +9,7 @@ import { findRecord, setPhotoFlag, startParking, updateRecord, type RecordDraft 
 import { dateTimeLabel, fromLocalInput, toLocalInput } from '../domain/time';
 import { FLOOR_OPTIONS, LIMITS, type ParkingLocation, type RateRule } from '../domain/types';
 import { compressPhoto } from '../platform/image';
-import { getLocationOnce, takePhoto } from '../platform/toss';
+import { getLocationOnce, logEvent, takePhoto } from '../platform/toss';
 import { useApp } from '../state/store';
 
 type LocState = 'idle' | 'locating' | 'done' | 'denied' | 'unavailable';
@@ -101,6 +101,7 @@ function EditorForm({ id }: { id?: string }) {
       const nowIso = new Date().toISOString();
       const ok = await commit((s) => startParking(s, draft(), newId, nowIso));
       if (!ok) return toast('저장하지 못했어요. 입력한 내용은 그대로 있어요');
+      void logEvent('parking_started');
       if (photo) {
         const saved = await putPhoto(newId, photo);
         if (saved) await commit((s) => setPhotoFlag(s, newId, true));

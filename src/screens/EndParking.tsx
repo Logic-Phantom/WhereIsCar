@@ -7,7 +7,9 @@ import { Button, Card, Header, Notice, Row, Screen } from '../components/ui';
 import { estimateFee, won } from '../domain/fee';
 import { completeParking, placeTitle, spotSummary } from '../domain/records';
 import { durationLabel, elapsed } from '../domain/time';
+import { logEvent } from '../platform/toss';
 import { useApp, useNow } from '../state/store';
+import { maybeRequestReview } from '../storage/review';
 
 export function EndParking() {
   const { id } = useParams();
@@ -31,7 +33,9 @@ export function EndParking() {
     setSaving(false);
     if (!ok) return toast('저장하지 못했어요. 다시 시도해 주세요');
     toast('주차를 종료했어요. 기록에 저장됐어요');
+    void logEvent('parking_ended');
     navigate('/', { replace: true });
+    void maybeRequestReview();
   };
 
   return (
