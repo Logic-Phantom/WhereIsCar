@@ -1,4 +1,4 @@
-// 주차 기록 상세(시안 3번 화면): 사진 · 장소 · 층/구역/번호 · 시작 시간 · 주차 종료하기.
+// 주차 기록 상세(시안 3번 화면): 사진 · 장소 · 층/구역/번호 · 시작 시간 · 차 찾았어요.
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
@@ -98,7 +98,7 @@ function DetailView({ rec }: { rec: ParkingRecord }) {
   const loc = rec.location;
 
   return (
-    <Screen footer={active ? <Button onClick={() => navigate(`/record/${rec.id}/end`)}>주차 종료하기</Button> : undefined}>
+    <Screen footer={active ? <Button onClick={() => navigate(`/record/${rec.id}/end`)}>차 찾았어요</Button> : undefined}>
       <Header
         title="주차 기록"
         right={

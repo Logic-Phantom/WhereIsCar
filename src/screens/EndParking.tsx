@@ -46,7 +46,7 @@ export function EndParking() {
             계속 주차
           </Button>
           <Button onClick={finish} disabled={saving}>
-            차량 찾았어요
+            주차 끝내기
           </Button>
         </div>
       }
@@ -56,7 +56,7 @@ export function EndParking() {
         <div className="end-icon">
           <Icon name="car" size={36} color="var(--c-primary)" />
         </div>
-        <h2>차량을 찾으셨나요?</h2>
+        <h2>차를 찾았네요!</h2>
         <p className="muted">지금 시각으로 주차를 끝내고 기록에 저장해요.</p>
       </div>
 

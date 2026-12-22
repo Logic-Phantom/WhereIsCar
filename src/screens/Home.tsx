@@ -1,13 +1,15 @@
-// 홈: 인사 + 주차 시작/진행 카드 + 최근 주차 기록 + 바로가기 4개 + 탭바(시안 2번 화면).
+// 홈: 인사 + 층 눌러 바로 저장(주차 중이면 진행 카드 + 차 찾았어요) + 최근 주차 기록 + 바로가기 4개 + 탭바(시안 2번 화면).
+import { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
 import { HomeScene } from '../components/Illustrations';
 import { useOverlay } from '../components/overlay';
-import { Card, Screen, SectionTitle, Thumb } from '../components/ui';
+import { Button, Card, Chip, Screen, SectionTitle, Thumb } from '../components/ui';
 import { estimateFee, won } from '../domain/fee';
-import { allRecords, placeTitle, spotSummary } from '../domain/records';
+import { allRecords, floorOnlyDraft, placeTitle, spotSummary, startParking } from '../domain/records';
 import { dateTimeLabel, durationLabel, elapsed } from '../domain/time';
-import { mapUrl, openExternal } from '../platform/toss';
+import { FLOOR_OPTIONS } from '../domain/types';
+import { logEvent, mapUrl, openExternal } from '../platform/toss';
 import { useApp, useNow } from '../state/store';
 
 export function Home() {
@@ -74,18 +76,12 @@ export function Home() {
       </section>
 
       {active ? (
-        <ActiveCard now={now} />
+        <>
+          <ActiveCard now={now} />
+          <Button onClick={() => navigate(`/record/${active.id}/end`)}>차 찾았어요</Button>
+        </>
       ) : (
-        <Card className="start-card" onClick={() => navigate('/park/new')}>
-          <div className="start-icon">
-            <Icon name="car" size={28} color="#fff" />
-          </div>
-          <div className="start-text">
-            <strong>주차 시작하기</strong>
-            <span>지금 바로 주차 위치를 저장해요!</span>
-          </div>
-          <Icon name="chevron-right" size={20} color="var(--c-text-3)" />
-        </Card>
+        <QuickStart />
       )}
 
       <SectionTitle
@@ -125,6 +121,50 @@ export function Home() {
   );
 }
 
+/** 층을 누르면 그 층과 지금 시각만으로 바로 저장한다. 나머지는 나중에 채울 수 있다. */
+function QuickStart() {
+  const navigate = useNavigate();
+  const { commit } = useApp();
+  const { toast } = useOverlay();
+  const busy = useRef(false);
+  const [saving, setSaving] = useState<string | null>(null);
+
+  const start = async (floor: string) => {
+    if (busy.current) return;
+    busy.current = true;
+    setSaving(floor);
+    const nowIso = new Date().toISOString();
+    const ok = await commit((s) => startParking(s, floorOnlyDraft(floor, nowIso), crypto.randomUUID(), nowIso));
+    if (!ok) {
+      busy.current = false;
+      setSaving(null);
+      return toast('저장하지 못했어요. 다시 눌러 주세요');
+    }
+    void logEvent('parking_started');
+    toast(`${floor}에 주차한 걸로 저장했어요`);
+    navigate('/timer');
+  };
+
+  return (
+    <section className="quick-start" aria-label="주차 시작하기">
+      <strong>몇 층에 주차했어요?</strong>
+      <span className="quick-start-sub">층을 누르면 바로 저장돼요. 구역·번호는 나중에 적어도 돼요.</span>
+      <div className="quick-floors">
+        {FLOOR_OPTIONS.map((f) => (
+          <Chip key={f} active={saving === f} onClick={() => start(f)}>
+            {f}
+          </Chip>
+        ))}
+      </div>
+      <button type="button" className="quick-detail" onClick={() => navigate('/park/new')}>
+        <Icon name="camera" size={18} color="var(--c-primary)" />
+        다른 층이거나 사진·구역까지 적기
+        <Icon name="chevron-right" size={16} color="var(--c-text-3)" />
+      </button>
+    </section>
+  );
+}
+
 function ActiveCard({ now }: { now: number }) {
   const navigate = useNavigate();
   const { state } = useApp();
@@ -139,8 +179,7 @@ function ActiveCard({ now }: { now: number }) {
       <div className="start-text">
         <strong>{e.invalid ? '주차 시간을 확인해 주세요' : `주차한 지 ${durationLabel(e.totalMinutes)}`}</strong>
         <span>
-          {placeTitle(a)}
-          {spotSummary(a) && ` · ${spotSummary(a)}`}
+          {[spotSummary(a), a.placeName].filter(Boolean).join(' · ') || '층·구역 미입력'}
           {fee.status === 'OK' && ` · 예상 ${won(fee.amountWon)}`}
         </span>
       </div>
