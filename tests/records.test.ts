@@ -4,6 +4,7 @@ import {
   completeParking,
   computeStats,
   deleteRecord,
+  floorOnlyDraft,
   sanitizeDraft,
   searchRecords,
   setPhotoFlag,
@@ -151,5 +152,20 @@ describe('수정·삭제·검색·통계', () => {
 
   it('spotSummary는 빈 칸을 뺀다', () => {
     expect(spotSummary({ floor: 'B2', zone: '', spot: '12번' })).toBe('B2 · 12번');
+  });
+});
+
+describe('홈에서 층만 눌러 저장', () => {
+  const at = '2026-12-22T03:00:00.000Z';
+  it('층과 시각만 들어가고 모르는 값은 비워 둔다', () => {
+    const a = startParking(emptyState(), floorOnlyDraft('B2', at), 'q1', at).state.active!;
+    expect(a).toMatchObject({ id: 'q1', status: 'ACTIVE', floor: 'B2', startedAt: at, placeName: '', zone: '', spot: '', location: null, locationSource: 'MANUAL', rate: null, hasPhoto: false });
+    expect(spotSummary(a)).toBe('B2');
+  });
+  it('나중에 구역·번호를 적어도 시작 시각은 그대로다', () => {
+    const s = startParking(emptyState(), floorOnlyDraft('B2', at), 'q1', at).state;
+    const a = updateRecord(s, 'q1', { ...floorOnlyDraft('B2', at), zone: 'C구역', spot: '7번' }).active!;
+    expect(a.startedAt).toBe(at);
+    expect(spotSummary(a)).toBe('B2 · C구역 · 7번');
   });
 });

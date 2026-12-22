@@ -123,6 +123,12 @@ button.row:active { background: var(--c-surface-2); }
 .start-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .start-text strong { font-size: 18px; font-weight: 800; }
 .start-text span { font-size: 13px; color: var(--c-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-start { display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 8px; background: linear-gradient(135deg, #eef5ff, #e3eeff); border: 1px solid #d9e7ff; border-radius: var(--r-lg); }
+.quick-start > strong { font-size: 18px; font-weight: 800; }
+.quick-start-sub { font-size: 13px; color: var(--c-text-2); line-height: 1.45; }
+.quick-floors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.quick-floors .chip { min-height: 48px; padding: 0; justify-content: center; font-size: 16px; font-weight: 700; }
+.quick-detail { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--c-text-2); }
 .recent-card { padding: 12px; }
 .recent-text, .record-text, .info-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .recent-text strong, .record-text strong, .info-text strong { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -183,9 +189,13 @@ button.row:active { background: var(--c-surface-2); }
 .paid-edit .rate-input { flex: 1; }
 
 /* ── 타이머 ── */
+.timer-spot { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.timer-spot strong { max-width: 100%; font-size: 36px; font-weight: 800; line-height: 1.25; letter-spacing: -0.5px; overflow-wrap: anywhere; }
+.timer-spot span { max-width: 100%; font-size: 14px; color: var(--c-text-2); overflow-wrap: anywhere; }
+.timer-spot .link-btn { min-height: 44px; }
 .timer-ring { position: relative; width: 220px; height: 220px; margin: 8px auto 0; }
 .timer-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.timer-clock { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.timer-clock { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
 .timer-label { font-size: 13px; color: var(--c-text-3); }
 .timer-start { text-align: center; font-size: 14px; color: var(--c-text-2); margin-top: -4px; }
 .info-card { padding: 16px; background: var(--c-surface); }

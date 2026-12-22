@@ -1,9 +1,9 @@
-// 타이머(시안 6번 화면): 원형 진행 + 경과 시간 + 위치 + 예상 요금 + 주차 종료하기.
+// 타이머(시안 6번 화면): 층·구역 큰 글씨 + 원형 진행 + 경과 시간 + 예상 요금 + 차 찾았어요.
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Button, Card, Header, Screen } from '../components/ui';
 import { estimateFee, won } from '../domain/fee';
-import { placeTitle, spotSummary } from '../domain/records';
+import { spotSummary } from '../domain/records';
 import { clock, dateTimeLabel, elapsed } from '../domain/time';
 import { useApp, useNow } from '../state/store';
 
@@ -17,13 +17,21 @@ export function Timer() {
   const a = state.active;
   if (!a) return <Navigate to="/" replace />;
   const e = elapsed(a.startedAt, now);
+  const spot = spotSummary(a);
   const fee = estimateFee(a.rate, e.totalMinutes);
   // 원은 현재 1시간 안에서 지난 비율(시계 분침처럼 매시간 한 바퀴)
   const progress = e.invalid ? 0 : (e.totalMs % 3_600_000) / 3_600_000;
 
   return (
-    <Screen footer={<Button onClick={() => navigate(`/record/${a.id}/end`)}>주차 종료하기</Button>}>
+    <Screen footer={<Button onClick={() => navigate(`/record/${a.id}/end`)}>차 찾았어요</Button>}>
       <Header title="타이머" />
+      <section className="timer-spot" aria-label="주차 위치">
+        <strong>{spot || '층·구역 미입력'}</strong>
+        {a.placeName && <span>{a.placeName}</span>}
+        <button type="button" className="link-btn" onClick={() => navigate(`/park/${a.id}/edit`)}>
+          {a.zone || a.spot ? '위치 고치기' : '구역·번호 적기'} <Icon name="chevron-right" size={14} />
+        </button>
+      </section>
       <div className="timer-ring" role="timer" aria-label={`주차 경과 시간 ${clock(e.totalMs)}`}>
         <svg viewBox="0 0 180 180" width="220" height="220" aria-hidden="true">
           <circle cx="90" cy="90" r={R} fill="none" stroke="var(--c-primary-soft)" strokeWidth="12" />
@@ -53,8 +61,8 @@ export function Timer() {
           <Icon name="pin" size={22} color="var(--c-primary)" />
         </div>
         <div className="info-text">
-          <strong>{placeTitle(a)}</strong>
-          <span>{spotSummary(a) || '층·구역 미입력'}</span>
+          <strong>주차 기록 보기</strong>
+          <span>사진·메모·지도를 볼 수 있어요</span>
         </div>
         <Icon name="chevron-right" size={18} color="var(--c-text-4)" />
       </Card>

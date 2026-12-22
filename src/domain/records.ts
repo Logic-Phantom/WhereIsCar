@@ -47,6 +47,11 @@ export function sanitizeDraft(d: RecordDraft): RecordDraft {
   };
 }
 
+/** 홈에서 층만 눌러 바로 저장할 때의 입력값. 모르는 값은 비워 두고 위치·요금표는 넣지 않는다. */
+export function floorOnlyDraft(floor: string, startedAt: string): RecordDraft {
+  return { placeName: '', floor, zone: '', spot: '', note: '', startedAt, location: null, rate: null };
+}
+
 /** 새 주차 시작. 진행 중인 기록이 있으면(화면에서 먼저 확인받은 뒤) 지금 시각으로 끝내고 기록으로 옮긴다. */
 export function startParking(state: AppState, draft: RecordDraft, id: string, nowIso: string): Change {
   const d = sanitizeDraft(draft);
